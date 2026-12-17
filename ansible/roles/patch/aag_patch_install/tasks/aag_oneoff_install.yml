@@ -1,4 +1,14 @@
 ---
+- name: Delete {{ binaries_dir }} directory contents
+  file:
+    path: "{{ binaries_dir }}"
+    state: absent
+
+- name: Recreate {{ binaries_dir }} directory
+  file:
+    path: "{{ binaries_dir }}"
+    state: directory
+
 - name: Copy AAG JRE one-off patch archive
   copy:
     src: "{{ patches_dir_aag }}/{{ aag_oneoff_patch_archive }}"
