@@ -1,8 +1,0 @@
-# ============================================================
-# Java cacerts archives (per Oracle product)
-# ============================================================
-java_cacerts_dir_oam: /app/backup/plik_cacerts.zip
-java_cacerts_dir_oig: /app/backup/plik_cacerts.zip
-java_cacerts_dir_ohs: /app/backup/plik_cacerts.zip
-java_cacerts_dir_oud: /app/backup/plik_cacerts.zip
-java_cacerts_dir_osb: /app/backup/plik_cacerts.zip
