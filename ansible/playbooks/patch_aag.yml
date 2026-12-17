@@ -44,6 +44,10 @@
       include_tasks: ../roles/patch/aag_patch_install/tasks/aag_install.yml
       tags: [patch]
 
+    - name: Apply AAG JRE one-off patch
+      include_tasks: ../roles/patch/aag_patch_install/tasks/aag_oneoff_install.yml
+      tags: [patch]
+
     - name: AAG Workaround
       include_tasks: ../roles/patch/aag_patch_install/tasks/aag_workaround.yml
       tags: [workaround]

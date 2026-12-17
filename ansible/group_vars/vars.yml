@@ -97,6 +97,8 @@ aag_scripts_dir: /app/scripts
 
 # AAG patch archive (single patch per release)
 aag_patch_archive: APIGateway_7.7.20261130_Core_linux-x86-64_BN02.tar.gz
+aag_oneoff_patch_archive: APIGateway_7.7.20261130_Patch35170_JRE-11.0.33.1_allOS_BN20261125.tgz
+aag_oneoff_jre_version: "11.0.33.1"
 
 # ============================================================
 # OAM specific variables

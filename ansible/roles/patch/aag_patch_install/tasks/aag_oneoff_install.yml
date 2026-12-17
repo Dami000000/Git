@@ -1,0 +1,61 @@
+---
+- name: Copy AAG JRE one-off patch archive
+  copy:
+    src: "{{ patches_dir_aag }}/{{ aag_oneoff_patch_archive }}"
+    dest: "{{ binaries_dir }}/{{ aag_oneoff_patch_archive }}"
+    mode: '0644'
+
+- name: Check existing AAG JRE version
+  shell:
+    cmd: "{{ aag_install_dir }}/apigateway/Linux.x86_64/jre/bin/java -version 2>&1"
+  register: aag_jre_version_before
+  changed_when: false
+  failed_when: aag_jre_version_before.rc != 0
+
+- name: Extract existing AAG JRE version
+  set_fact:
+    aag_jre_version_name: "{{ (aag_jre_version_before.stdout | regex_findall('version \"([^\"]+)\"') | first) | default('') }}"
+
+- name: Fail when existing AAG JRE version cannot be determined
+  fail:
+    msg: "Unable to determine the existing AAG JRE version from: {{ aag_jre_version_before.stdout }}"
+  when: aag_jre_version_name | length == 0
+
+- name: Display existing AAG JRE version
+  debug:
+    msg: "Existing AAG JRE version: {{ aag_jre_version_name }}"
+
+- name: Ensure Linux.x86_64 directory exists
+  file:
+    path: "{{ aag_install_dir }}/apigateway/Linux.x86_64"
+    state: directory
+    mode: '0755'
+
+- name: Back up existing AAG JRE before one-off patch installation
+  archive:
+    path: "{{ aag_install_dir }}/apigateway/Linux.x86_64/jre"
+    dest: "{{ aag_install_dir }}/apigateway/Linux.x86_64/jre_{{ aag_jre_version_name | regex_replace('[^0-9A-Za-z.-]', '_') }}_{{ ansible_date_time.date }}.tgz"
+    format: gz
+
+- name: Remove existing AAG JRE before one-off patch installation
+  file:
+    path: "{{ aag_install_dir }}/apigateway/Linux.x86_64/jre"
+    state: absent
+
+- name: Install AAG JRE one-off patch
+  unarchive:
+    src: "{{ binaries_dir }}/{{ aag_oneoff_patch_archive }}"
+    dest: "{{ aag_install_dir }}/apigateway"
+    remote_src: yes
+
+- name: Check installed AAG JRE version
+  shell:
+    cmd: "./posix/bin/vrun platform/jre/bin/java -version 2>&1"
+    chdir: "{{ aag_install_dir }}/apigateway"
+  register: aag_jre_version_after
+  changed_when: false
+
+- name: Verify installed AAG JRE version
+  fail:
+    msg: "Expected AAG JRE {{ aag_oneoff_jre_version }} but found: {{ aag_jre_version_after.stdout }}"
+  when: "aag_jre_version_after.stdout is not search('openjdk version \"' ~ aag_oneoff_jre_version ~ '\"')"
