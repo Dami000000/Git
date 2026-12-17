@@ -52,10 +52,27 @@
   shell:
     cmd: "./posix/bin/vrun platform/jre/bin/java -version 2>&1"
     chdir: "{{ aag_install_dir }}/apigateway"
-  register: aag_jre_version_after
+  register: aag_jre_version_check
   changed_when: false
+
+- name: Extract installed AAG JRE version
+  set_fact:
+    aag_jre_version_after: "{{ (aag_jre_version_check.stdout | regex_findall('version \"([^\"]+)\"') | first) | default('') }}"
+
+- name: Extract expected AAG JRE version from one-off patch filename
+  set_fact:
+    aag_jre_expected_version: "{{ (aag_oneoff_patch_archive | regex_findall('JRE-([0-9.]+)_') | first) | default('') }}"
+
+- name: Fail when installed or expected AAG JRE version cannot be determined
+  fail:
+    msg: "Unable to determine installed AAG JRE version or expected version from patch {{ aag_oneoff_patch_archive }}."
+  when: aag_jre_version_after | length == 0 or aag_jre_expected_version | length == 0
+
+- name: Display installed AAG JRE version
+  debug:
+    msg: "Installed AAG JRE version: {{ aag_jre_version_after }}"
 
 - name: Verify installed AAG JRE version
   fail:
-    msg: "Expected AAG JRE {{ aag_oneoff_jre_version }} but found: {{ aag_jre_version_after.stdout }}"
-  when: "aag_jre_version_after.stdout is not search('openjdk version \"' ~ aag_oneoff_jre_version ~ '\"')"
+    msg: "Expected AAG JRE {{ aag_jre_expected_version }} from {{ aag_oneoff_patch_archive }} but found {{ aag_jre_version_after }}."
+  when: aag_jre_version_after != aag_jre_expected_version
