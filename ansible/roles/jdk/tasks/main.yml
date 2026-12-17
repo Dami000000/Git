@@ -1,3 +1,0 @@
----
-- include_tasks: jdk_install.yml
-- include_tasks: java_patch.yml

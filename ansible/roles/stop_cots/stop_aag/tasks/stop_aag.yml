@@ -1,9 +1,0 @@
----
-- name: Shutdown AAG Instance
-  shell:
-    cmd: "./aagStop.sh"
-    chdir: /app/scripts/
-  register: stopaag_out
-
-- debug:
-    var: stopaag_out.stdout_lines
