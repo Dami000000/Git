@@ -48,7 +48,39 @@
       include_tasks: ../roles/patch/aag_patch_install/tasks/aag_workaround.yml
       tags: [workaround]
 
+    - name: Read AAG trace configuration
+      slurp:
+        src: "{{ aag_install_dir }}/apigateway/system/conf/trace.xml"
+      register: aag_trace_xml
+      tags: [trace_config]
+
+    - name: Update existing AAG trace rollover configuration
+      replace:
+        path: "{{ aag_install_dir }}/apigateway/system/conf/trace.xml"
+        regexp: '<FileRolloverTrace\b[^>]*/>'
+        replace: '<FileRolloverTrace maxfiles="100" maxlen="524288000" filename="%s_%Y%m%d%H%M%S.trc"/>'
+        backup: yes
+      when: "(aag_trace_xml.content | b64decode) is search('<FileRolloverTrace\\b')"
+      tags: [trace_config]
+
+    - name: Add AAG trace rollover configuration if missing
+      lineinfile:
+        path: "{{ aag_install_dir }}/apigateway/system/conf/trace.xml"
+        line: '    <FileRolloverTrace maxfiles="100" maxlen="524288000" filename="%s_%Y%m%d%H%M%S.trc"/>'
+        insertbefore: '</ConfigurationFragment>'
+        backup: yes
+      when: "(aag_trace_xml.content | b64decode) is not search('<FileRolloverTrace\\b')"
+      tags: [trace_config]
+
+    - name: Cleanup patch installation directory
+      shell: >-
+        find "{{ binaries_dir }}" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+      args:
+        executable: /bin/bash
+      when: binaries_dir != '/' and binaries_dir | length > 1
+      changed_when: true
+      tags: [binaries_cleanup]
+
     - name: Start AAG services
       include_tasks: ../roles/start_cots/start_aag/tasks/start_aag.yml
       tags: [start, cots]
-       

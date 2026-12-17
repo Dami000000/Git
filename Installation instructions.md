@@ -56,6 +56,18 @@ The playbooks support the installation of Oracle CPU and CSPU patches for Oracle
     - [Variables set automatically per inventory group](#variables-set-automatically-per-inventory-group)
     - [Variables that are static (defined in `group_vars/vars.yml`, change only with product upgrade)](#variables-that-are-static-defined-in-group_varsvarsyml-change-only-with-product-upgrade)
   - [Important Note Regarding OPatch Warnings](#important-note-regarding-opatch-warnings)
+- [Version Changes](#version-changes)
+  - [CCN2-RFA168-Trigger-04 Patch Bundle Package](#ccn2-rfa168-trigger-04-patch-bundle-package)
+    - [Inventory Structure Standardization - SAT,CONF,PROD Environments](#inventory-structure-standardization---satconfprod-environments)
+    - [Backup Directory Parameterization - OIG,OAM,OUD,OHS,OSB,AAG Products](#backup-directory-parameterization---oigoamoudohsosbaag-products)
+    - [OIG Domain Configuration Updates - OIG Product](#oig-domain-configuration-updates---oig-product)
+    - [Automatic Cleanup of Inactive Oracle Patches - OIG,OAM,OUD,OHS,OSB Products](#automatic-cleanup-of-inactive-oracle-patches---oigoamoudohsosb-products)
+    - [Automatic Cleanup of WebLogic Cache and Temporary Files - OIG,OAM,OSB Products](#automatic-cleanup-of-weblogic-cache-and-temporary-files---oigoamosb-products)
+    - [Axway API Gateway Trace Management Automation - AAG Product](#axway-api-gateway-trace-management-automation---aag-product)
+    - [Improved Patch Recovery Mechanism - OIG,OAM,OUD,OHS,OSB Products](#improved-patch-recovery-mechanism---oigoamoudohsosb-products)
+    - [Automatic Cleanup of Installation Packages - OIG,OAM,OUD,OHS,OSB,AAG Products](#automatic-cleanup-of-installation-packages---oigoamoudohsosbaag-products)
+    - [Java Upgrade – Archive Previous Java Version - OIG,OAM,OUD,OHS,OSB Products](#java-upgrade--archive-previous-java-version---oigoamoudohsosb-products)
+    - [Java Upgrade – Import Certificates - OIG,OAM,OUD,OHS,OSB Products](#java-upgrade--import-certificates---oigoamoudohsosb-products)
 
 ---
 
@@ -654,3 +666,54 @@ During the installation of Oracle CPU, CSPU, Bundle Patches, or one-off patches,
 - patches targeting components that are not installed in the environment.
 
 These warnings are expected and do not indicate a failed installation. They can be safely ignored, and the installation of the remaining patches should continue as planned.
+
+---
+
+# Version Changes
+
+
+
+## CCN2-RFA168-Trigger-04 Patch Bundle Package
+
+The following enhancements and improvements have been introduced in the Ansible patching framework as part of the CCN2-RFA168-Trigger-04 Patch Bundle Package. These changes improve maintainability, reliability, automation, recovery capabilities, and operational consistency across all supported Oracle IAM and Axway API Gateway environments.
+
+### Inventory Structure Standardization - SAT,CONF,PROD Environments
+Inventory files were updated to use dedicated ansible_ssh_host entries pointing to the corresponding .adm hostnames.
+This provides a unified and more reliable SSH connectivity model across all supported environments.
+
+### Backup Directory Parameterization - OIG,OAM,OUD,OHS,OSB,AAG Products
+Introduced a dedicated backup_dir variable used by all backup tasks.
+This standardizes backup storage locations across all supported products.
+
+
+### OIG Domain Configuration Updates - OIG Product
+Updated OIG domain path definitions to align with the current platform architecture.
+Support was added for environments using different OIG domain locations.
+
+
+### Automatic Cleanup of Inactive Oracle Patches - OIG,OAM,OUD,OHS,OSB Products 
+Added automated removal of inactive Oracle patches before service startup.
+This reduces false-positive findings reported by security and vulnerability scanning tools.
+
+### Automatic Cleanup of WebLogic Cache and Temporary Files - OIG,OAM,OSB Products 
+Added automatic cleanup of WebLogic cache and tmp directories before application startup.This helps prevent issues caused by stale cache data after patch installation.
+
+### Axway API Gateway Trace Management Automation - AAG Product 
+Added automation for configuring Axway API Gateway trace file rollover settings.This improves trace management and prevents excessive consumption of disk space by trace logs.
+
+### Improved Patch Recovery Mechanism - OIG,OAM,OUD,OHS,OSB Products
+Oracle Ansible playbooks now support the reinstallation of one-off patches when a patch installation fails. 
+This functionality applies only to one-off patches and does not apply to Oracle Bundle Patches for OAM, OIG, and OSB, which still require manual recovery procedures in the event of installation failures.
+
+### Automatic Cleanup of Installation Packages - OIG,OAM,OUD,OHS,OSB,AAG Products
+Patch installation packages are automatically removed from /app/binaries after a successful installation.
+For SPBAT installations, only installation logs are retained for audit and troubleshooting purposes.
+
+### Java Upgrade – Archive Previous Java Version - OIG,OAM,OUD,OHS,OSB Products
+A new mechanism has been introduced to automatically archive the existing Java installation before performing a Java upgrade. After the upgrade is completed, the previous Java version is moved to an archive location, preventing security and vulnerability scanning tools from reporting findings related to an unused Java installation while still allowing recovery and rollback if required.
+
+### Java Upgrade – Import Certificates - OIG,OAM,OUD,OHS,OSB Products
+A new mechanism has been introduced to automatically import the required certificates into the cacerts truststore of the newly installed Java version. The process uses the certificate package prepared for the target environment and eliminates the need for manual certificate configuration after a JDK upgrade. This ensures uninterrupted SSL/TLS communication and proper application connectivity following the Java upgrade process.
+
+
+
