@@ -17,14 +17,14 @@
 #     ansible-playbook -i inventory/fat/hosts playbooks/patch_oam.yml -e "target=oam_ap1"
 #
 #   Override serial (default: 2 hosts at a time):
-#     ansible-playbook -i inventory/dev/hosts playbooks/patch_oam.yml -e "serial=1"
+#     ansible-playbook -i inventory/dev/hosts playbooks/patch_oam.yml -e "servers=1"
 #
 # Default: runs on ALL OAM hosts (ap1 + ap2), 2 hosts at a time
 # ============================================================
 
 - name: OAM Patching
   hosts: "{{ target | default('oam') }}"
-  serial: "{{ serial | default(2) }}"
+  serial: "{{ servers | default(2) }}"
   become: yes
   become_user: "{{ oracle_user }}"
   vars_files:

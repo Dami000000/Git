@@ -16,14 +16,14 @@
 #     ansible-playbook -i inventory/fat/hosts playbooks/patch_oig.yml -e "target=oig_mh"
 #
 #   Override serial (default: 2 hosts at a time):
-#     ansible-playbook -i inventory/dev/hosts playbooks/patch_oig.yml -e "serial=1"
+#     ansible-playbook -i inventory/dev/hosts playbooks/patch_oig.yml -e "servers=1"
 #
 # Default: runs on ALL OIG hosts, 2 hosts at a time
 # ============================================================
 
 - name: OIG Patching
   hosts: "{{ target | default('oig') }}"
-  serial: "{{ serial | default(2) }}"
+  serial: "{{ servers | default(2) }}"
   become: yes
   become_user: "{{ oracle_user }}"
   vars_files:

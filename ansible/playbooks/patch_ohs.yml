@@ -17,14 +17,14 @@
 #     ansible-playbook -i inventory/fat/hosts playbooks/patch_ohs.yml -e "target=ohs_ap1"
 #
 #   Override serial (default: 1 host at a time):
-#     ansible-playbook -i inventory/dev/hosts playbooks/patch_ohs.yml -e "serial=2"
+#     ansible-playbook -i inventory/dev/hosts playbooks/patch_ohs.yml -e "servers=2"
 #
 # Default: runs on ALL OHS hosts, 1 host at a time
 # ============================================================
 
 - name: OHS Patching
   hosts: "{{ target | default('ohs') }}"
-  serial: "{{ serial | default(1) }}"
+  serial: "{{ servers | default(1) }}"
   become: yes
   become_user: "{{ oracle_user }}"
   vars_files:

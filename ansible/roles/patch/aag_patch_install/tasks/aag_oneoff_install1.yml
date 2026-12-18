@@ -61,4 +61,3 @@
   loop: "{{ aag_swagger_jar_files.files }}"
   loop_control:
     label: "{{ item.path | basename }}"
-

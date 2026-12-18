@@ -16,15 +16,15 @@
 #   Patch on FAT environment:
 #     ansible-playbook -i inventory/fat/hosts playbooks/patch_osb.yml -e "target=osb_ap1"
 #
-#   Override serial (default: 1 host at a time):
-#     ansible-playbook -i inventory/dev/hosts playbooks/patch_osb.yml -e "serial=1"
+#   Override batch size (default: 1 host at a time):
+#     ansible-playbook -i inventory/dev/hosts playbooks/patch_osb.yml -e "servers=1"
 #
 # Default: runs on ALL OSB hosts, 1 host at a time
 # ============================================================
 
 - name: OSB Patching
   hosts: "{{ target | default('osb') }}"
-  serial: "{{ serial | default(1) }}"
+  serial: "{{ servers | default(1) }}"
   become: yes
   become_user: "{{ oracle_user }}"
   vars_files:

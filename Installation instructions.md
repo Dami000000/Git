@@ -355,7 +355,7 @@ The correct order of operations is handled automatically by the playbook:
 To install the patch execute this command:
 ```bash
 # {{ env }} environment — mh location 
-ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oig.yml -e "target=oig_mh" -e "serial=2"
+ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oig.yml -e "target=oig_mh" -e "servers=2"
 ```
 
 You can also run other commands with different configuration if necessary:
@@ -364,7 +364,7 @@ You can also run other commands with different configuration if necessary:
 ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oig.yml -e "target=oim1.mh.{{ env }}.ccn2.taxud"
 
 # One node at a time 
-ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oig.yml -e "target=oig_mh" -e "serial=1"
+ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oig.yml -e "target=oig_mh" -e "servers=1"
 ```
 
 ### Playbook Steps
@@ -406,7 +406,7 @@ The playbook handles this automatically in the correct order.
 To install the patch execute this command on all Access Points separatelly:
 ```bash
 # {{ env }} — {{ ap }} location
-ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oam.yml -e "target=oam_{{ ap }}" -e "serial=2"
+ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oam.yml -e "target=oam_{{ ap }}" -e "servers=2"
 ```
 
 You can also run other commands with different configuration if necessary:
@@ -447,7 +447,7 @@ After performing the installation of the patch for OAM, manual step from the CCN
 
 ### Notes
 
-- Patched **1 node at a time** by default (`serial=1`) to maintain LDAP service availability (parameter `-e "serial=2"` can be added for environments where temporary unavailability is acceptable) 
+- Patched **1 node at a time** by default (`serial=1`) to maintain LDAP service availability (parameter `-e "servers=2"` can be added for environments where temporary unavailability is acceptable)
 - LDAP OUD instance is installed under this path: `/app/ldap_instance`
 
 ### Usage
@@ -470,7 +470,7 @@ ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oud.yml
 ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oud.yml -e "target=oud1.{{ ap }}.{{ env }}.ccn2.taxud"
 
 # Two nodes in parallel (risk — LDAP service unavailability)
-ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oud.yml -e "target=oud_{{ ap }}" -e "serial=2"
+ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oud.yml -e "target=oud_{{ ap }}" -e "servers=2"
 ```
 
 ### Playbook Steps
@@ -491,7 +491,7 @@ ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_oud.yml -e "target
 ### Notes
 
 - OHS is the HTTP frontend — patched **1 node at a time** (`serial=1`)
-- parameter `-e "serial=2"` can be added for environments where temporary unavailability is acceptable. 
+- parameter `-e "servers=2"` can be added for environments where temporary unavailability is acceptable.
 
 ### Usage
 
@@ -529,7 +529,7 @@ ansible-playbook -i inventory/fat/hosts playbooks/patch_ohs.yml -e "target=ohs1.
 
 - OSB Admin Server and Managed Servers reside on local filesystem (no NFS)
 - Patched **1 node at a time** by default (`serial=1`)
-- Parameter `-e "serial=2"` can be added for environments where temporary unavailability is acceptable. 
+- Parameter `-e "servers=2"` can be added for environments where temporary unavailability is acceptable.
 
 ### Usage
 
@@ -546,6 +546,7 @@ ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_osb.yml
 
 # Single server
 ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_osb.yml -e "target=osb1.{{ ap }}.{{ env }}.ccn2.taxud"
+
 ```
 
 ### Playbook Steps
@@ -570,7 +571,7 @@ ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_osb.yml -e "target
 ### Notes
 
 - Patched **1 node at a time** by default (`serial=1`)
-- Parameter `-e "serial=2"` can be added for environments where temporary unavailability is acceptable.
+- Parameter `-e "servers=2"` can be added for environments where temporary unavailability is acceptable.
 - Patch archive: single `.tar.gz` file
 - The script applies two workarounds. One for displaying KPS and the second for parsing big messages. No manual modification is required.
 

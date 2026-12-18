@@ -16,8 +16,8 @@
 #   Patch on FAT environment:
 #     ansible-playbook -i inventory/fat/hosts playbooks/patch_aag.yml -e "target=aag_ap1"
 #
-#   Override serial (default: 1 host at a time):
-#     ansible-playbook -i inventory/dev/hosts playbooks/patch_aag.yml -e "serial=2"
+#   Override batch size (default: 1 host at a time):
+#     ansible-playbook -i inventory/dev/hosts playbooks/patch_aag.yml -e "servers=2"
 #
 # Note: AAG does not use OPatch (no Oracle Home)
 # Default: runs on ALL AAG hosts, 1 host at a time
@@ -25,7 +25,7 @@
 
 - name: AAG Patching
   hosts: "{{ target | default('aag') }}"
-  serial: "{{ serial | default(1) }}"
+  serial: "{{ servers | default(1) }}"
   become: yes
   become_user: "{{ oracle_user }}"
   vars_files:
