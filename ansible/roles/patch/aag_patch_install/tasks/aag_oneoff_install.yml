@@ -9,6 +9,7 @@
     path: "{{ binaries_dir }}"
     state: directory
 
+---
 - name: Copy AAG JRE one-off patch archive
   copy:
     src: "{{ patches_dir_aag }}/{{ aag_oneoff_patch_archive }}"
@@ -41,11 +42,29 @@
     state: directory
     mode: '0755'
 
+- name: Ensure AAG backup directory exists
+  file:
+    path: "{{ backup_dir_aag }}"
+    state: directory
+    mode: '0755'
+
 - name: Back up existing AAG JRE before one-off patch installation
   archive:
     path: "{{ aag_install_dir }}/apigateway/Linux.x86_64/jre"
     dest: "{{ aag_install_dir }}/apigateway/Linux.x86_64/jre_{{ aag_jre_version_name | regex_replace('[^0-9A-Za-z.-]', '_') }}_{{ ansible_date_time.date }}.tgz"
     format: gz
+
+- name: Move AAG JRE backup to configured backup directory
+  copy:
+    src: "{{ aag_install_dir }}/apigateway/Linux.x86_64/jre_{{ aag_jre_version_name | regex_replace('[^0-9A-Za-z.-]', '_') }}_{{ ansible_date_time.date }}.tgz"
+    dest: "{{ backup_dir_aag }}/jre_{{ aag_jre_version_name | regex_replace('[^0-9A-Za-z.-]', '_') }}_{{ ansible_date_time.date }}.tgz"
+    remote_src: yes
+    mode: '0644'
+
+- name: Remove temporary AAG JRE backup archive
+  file:
+    path: "{{ aag_install_dir }}/apigateway/Linux.x86_64/jre_{{ aag_jre_version_name | regex_replace('[^0-9A-Za-z.-]', '_') }}_{{ ansible_date_time.date }}.tgz"
+    state: absent
 
 - name: Remove existing AAG JRE before one-off patch installation
   file:
