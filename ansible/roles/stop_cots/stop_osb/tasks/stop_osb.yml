@@ -28,6 +28,21 @@
         mode: '0600'
         content: |
           nmConnect(
+              username={{ osb_wls_user | to_json }},
+              password={{ osb_wls_password | to_json }},
+              host={{ inventory_hostname | to_json }},
+              port={{ osb_nodemanager_port | string | to_json }},
+              domainName={{ osb_domain | basename | to_json }},
+              domainDir={{ osb_domain | to_json }},
+              nmType='plain'
+          )
+          storeUserConfig(
+              userConfigFile={{ osb_nodemanager_user_config_file | to_json }},
+              userKeyFile={{ osb_nodemanager_user_key_file | to_json }},
+              nm='true'
+          )
+          nmDisconnect()
+          nmConnect(
               userConfigFile='{{ osb_nodemanager_user_config_file }}',
               userKeyFile='{{ osb_nodemanager_user_key_file }}',
               host='{{ inventory_hostname }}',
@@ -38,12 +53,22 @@
           )
           nmKill('{{ osb_managed_server_node1 }}')
           nmDisconnect()
+      no_log: true
 
     - name: Stop OSB node1 through Node Manager WLST
       command: "{{ oracle_home_osb }}/oracle_common/common/bin/wlst.sh /tmp/ansible_nm_stop_osb_server1.py"
       register: stopManagedServer_out
       environment:
         JAVA_HOME: "{{ java_home }}"
+
+    - name: Secure OSB node1 Node Manager credential files
+      file:
+        path: "{{ item }}"
+        mode: '0600'
+        state: file
+      loop:
+        - "{{ osb_nodemanager_user_config_file }}"
+        - "{{ osb_nodemanager_user_key_file }}"
 
     - name: Wait for OSB node1 port to close
       wait_for:
@@ -74,6 +99,21 @@
         mode: '0600'
         content: |
           nmConnect(
+              username={{ osb_wls_user | to_json }},
+              password={{ osb_wls_password | to_json }},
+              host={{ inventory_hostname | to_json }},
+              port={{ osb_nodemanager_port | string | to_json }},
+              domainName={{ osb_domain | basename | to_json }},
+              domainDir={{ osb_domain | to_json }},
+              nmType='plain'
+          )
+          storeUserConfig(
+              userConfigFile={{ osb_nodemanager_user_config_file | to_json }},
+              userKeyFile={{ osb_nodemanager_user_key_file | to_json }},
+              nm='true'
+          )
+          nmDisconnect()
+          nmConnect(
               userConfigFile='{{ osb_nodemanager_user_config_file }}',
               userKeyFile='{{ osb_nodemanager_user_key_file }}',
               host='{{ inventory_hostname }}',
@@ -84,12 +124,22 @@
           )
           nmKill('{{ osb_managed_server_node2 }}')
           nmDisconnect()
+      no_log: true
 
     - name: Stop OSB node2 through Node Manager WLST
       command: "{{ oracle_home_osb }}/oracle_common/common/bin/wlst.sh /tmp/ansible_nm_stop_osb_server2.py"
       register: stopManagedServer2_out
       environment:
         JAVA_HOME: "{{ java_home }}"
+
+    - name: Secure OSB node2 Node Manager credential files
+      file:
+        path: "{{ item }}"
+        mode: '0600'
+        state: file
+      loop:
+        - "{{ osb_nodemanager_user_config_file }}"
+        - "{{ osb_nodemanager_user_key_file }}"
 
     - name: Wait for OSB node2 port to close
       wait_for:
