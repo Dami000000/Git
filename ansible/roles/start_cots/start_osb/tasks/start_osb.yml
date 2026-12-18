@@ -50,8 +50,16 @@
 
 - name: Start OSB Managed Server - node1
   shell:
-    cmd: 'nohup ./startManagedWebLogic.sh {{ osb_managed_server_node1 }} {{ osb_admin_server_url }}:{{ osb_admin_server_port }} </dev/null >"{{ osb_domain }}/servers/{{ osb_managed_server_node1 }}/logs/{{ osb_managed_server_node1 }}.out" 2>&1 &'
-    chdir: "{{ osb_domain }}/bin"
+    cmd: >-
+      {{ oracle_home_osb }}/wlserver/common/bin/wlscontrol.sh
+      -n {{ osb_domain }}/nodemanager
+      -d {{ osb_domain | basename }}
+      -r {{ osb_domain }}
+      -c
+      -f startManagedWebLogic.sh
+      -s {{ osb_managed_server_node1 }}
+      START </dev/null
+      >"{{ osb_domain }}/servers/{{ osb_managed_server_node1 }}/logs/{{ osb_managed_server_node1 }}.out" 2>&1 &
   register: startManagedServer1_out
   when:
     - inventory_hostname == ('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
@@ -77,8 +85,16 @@
 
 - name: Start OSB Managed Server - node2
   shell:
-    cmd: 'nohup ./startManagedWebLogic.sh {{ osb_managed_server_node2 }} {{ osb_admin_server_url }}:{{ osb_admin_server_port }} </dev/null >"{{ osb_domain }}/servers/{{ osb_managed_server_node2 }}/logs/{{ osb_managed_server_node2 }}.out" 2>&1 &'
-    chdir: "{{ osb_domain }}/bin"
+    cmd: >-
+      {{ oracle_home_osb }}/wlserver/common/bin/wlscontrol.sh
+      -n {{ osb_domain }}/nodemanager
+      -d {{ osb_domain | basename }}
+      -r {{ osb_domain }}
+      -c
+      -f startManagedWebLogic.sh
+      -s {{ osb_managed_server_node2 }}
+      START </dev/null
+      >"{{ osb_domain }}/servers/{{ osb_managed_server_node2 }}/logs/{{ osb_managed_server_node2 }}.out" 2>&1 &
   register: startManagedServer2_out
   when:
     - inventory_hostname == ('osb2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
