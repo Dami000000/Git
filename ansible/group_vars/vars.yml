@@ -294,6 +294,9 @@ osb_domain: /app/domains/OSB_dom
 
 osb_managed_server_node1: osb_server1
 osb_managed_server_node2: osb_server2
+osb_nodemanager_port: 5556
+osb_nodemanager_user_config_file: "{{ osb_domain }}/nodemanager/security/config.secure"
+osb_nodemanager_user_key_file: "{{ osb_domain }}/nodemanager/security/key.secure"
 
 # OSB WebLogic credentials (use ansible-vault to encrypt osb_wls_password!)
 osb_wls_user: weblogic
