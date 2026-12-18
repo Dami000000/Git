@@ -49,7 +49,7 @@
       tags: [patch]
 
     - name: Apply AAG Swagger one-off patch
-      include_tasks: ../roles/patch/aag_patch_install/tasks/aag_oneoff_patch1_install.yml
+      include_tasks: ../roles/patch/aag_patch_install/tasks/aag_oneoff_install1.yml
       tags: [patch]
 
     - name: AAG Workaround
