@@ -1,0 +1,44 @@
+---
+- name: Find existing AAG Swagger 1.6.11 JAR files
+  find:
+    paths: "{{ aag_install_dir }}/apigateway/system/lib/modules/swagger"
+    patterns: "swagger-*-1.6.11.jar"
+    file_type: file
+  register: aag_swagger_jar_files
+
+- name: Ensure AAG backup directory exists for Swagger JAR backup
+  file:
+    path: "{{ backup_dir_aag }}"
+    state: directory
+    mode: '0755'
+
+- name: Back up existing AAG Swagger 1.6.11 JAR files
+  archive:
+    path: "{{ aag_swagger_jar_files.files | map(attribute='path') | list }}"
+    dest: "{{ backup_dir_aag }}/aag_swagger_1.6.11_{{ ansible_date_time.date }}.tgz"
+    format: gz
+  when: aag_swagger_jar_files.matched | int > 0
+
+- name: Remove backed-up AAG Swagger 1.6.11 JAR files
+  file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ aag_swagger_jar_files.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+
+- name: Copy AAG Swagger one-off patch archive
+  copy:
+    src: "{{ patches_dir_aag }}/{{ aag_oneoff_patch1_archive }}"
+    dest: "{{ binaries_dir }}/{{ aag_oneoff_patch1_archive }}"
+    mode: '0644'
+
+- name: Install AAG Swagger one-off patch without extracting Analytics files
+  unarchive:
+    src: "{{ binaries_dir }}/{{ aag_oneoff_patch1_archive }}"
+    dest: "{{ aag_install_dir }}/apigateway"
+    remote_src: yes
+    exclude:
+      - analytics
+      - analytics/*
+      - analytics/**
