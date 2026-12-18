@@ -26,7 +26,7 @@
     chdir: "{{ osb_domain }}/bin"
   register: stopManagedServer_out
   when:
-    - inventory_hostname == 'osb1.{{ ap }}.{{ env }}.ccn2.taxud'
+    - inventory_hostname == ('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSB_check.rc == 0
 - debug:
     var: stopManagedServer_out.stdout_lines
@@ -37,7 +37,7 @@
     chdir: "{{ osb_domain }}/bin"
   register: stopManagedServer2_out
   when:
-    - inventory_hostname == 'osb2.{{ ap }}.{{ env }}.ccn2.taxud'
+    - inventory_hostname == ('osb2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSB_check.rc == 0
 - debug:
     var: stopManagedServer2_out.stdout_lines
@@ -48,7 +48,7 @@
     chdir: "{{ osb_domain }}/bin"
   register: stopAdminServer_out
   when:
-    - inventory_hostname == 'osb1.{{ ap }}.{{ env }}.ccn2.taxud'
+    - inventory_hostname == ('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSBAdmin_check.rc == 0
 - debug:
     var: stopAdminServer_out.stdout_lines

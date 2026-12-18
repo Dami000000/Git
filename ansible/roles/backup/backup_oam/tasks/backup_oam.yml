@@ -18,4 +18,4 @@
   async: 3600
   poll: 30
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')

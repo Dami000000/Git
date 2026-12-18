@@ -25,7 +25,7 @@
   register: admin_process_check
   ignore_errors: yes
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
   changed_when: False
   failed_when: False
 
@@ -50,7 +50,7 @@
   shell:
     cmd: 'nohup {{ oam_admin_server_domain }}/bin/startWebLogic.sh </dev/null >"{{ oam_admin_server_domain }}/servers/AdminServer/logs/AdminServer.out" 2>&1 &'
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - admin_process_check.rc != 0
 
 - name: Wait for OAM Admin Server to Start
@@ -61,7 +61,7 @@
     sleep: 15
     timeout: 600
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - admin_process_check.rc != 0
 
 - name: Copy WLST start script for OAM node1
@@ -70,7 +70,7 @@
     dest: /tmp/start_oam_managed_node1.py
     mode: '0644'
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0 or ama_process_check.rc != 0
 
 - name: Copy WLST start script for OAM node2
@@ -79,7 +79,7 @@
     dest: /tmp/start_oam_managed_node2.py
     mode: '0644'
   when:
-    - inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0 or ama_process_check.rc != 0
 
 - name: Start OAM Managed Servers on node1 via WLST
@@ -87,7 +87,7 @@
     cmd: "{{ oracle_home_oam }}/oracle_common/common/bin/wlst.sh /tmp/start_oam_managed_node1.py"
   register: start_oam_node1_out
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0 or ama_process_check.rc != 0
   environment:
     JAVA_HOME: "{{ java_home }}"
@@ -95,7 +95,7 @@
 - debug:
     var: start_oam_node1_out.stdout_lines
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0 or ama_process_check.rc != 0
 
 - name: Start OAM Managed Servers on node2 via WLST
@@ -103,7 +103,7 @@
     cmd: "{{ oracle_home_oam }}/oracle_common/common/bin/wlst.sh /tmp/start_oam_managed_node2.py"
   register: start_oam_node2_out
   when:
-    - inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0 or ama_process_check.rc != 0
   environment:
     JAVA_HOME: "{{ java_home }}"
@@ -111,7 +111,7 @@
 - debug:
     var: start_oam_node2_out.stdout_lines
   when:
-    - inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0 or ama_process_check.rc != 0
 
 - name: Wait for OAM Managed Server node1 to Start (checking every 15s)
@@ -123,13 +123,13 @@
     timeout: 600
     msg: "Still waiting for wls_oam1 on port {{ oam_managed_server_port }}..."
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0
 
 - debug:
     msg: "OAM Managed Server node1 is UP on port {{ oam_managed_server_port }}"
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0
 
 - name: Wait for OAM Managed Server node2 to Start (checking every 15s)
@@ -141,13 +141,13 @@
     timeout: 600
     msg: "Still waiting for wls_oam2 on port {{ oam_managed_server_port }}..."
   when:
-    - inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0
 
 - debug:
     msg: "OAM Managed Server node2 is UP on port {{ oam_managed_server_port }}"
   when:
-    - inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - managed_process_check.rc != 0
 
 - name: Wait for OAM AMA Server node1 to Start (checking every 15s)
@@ -159,13 +159,13 @@
     timeout: 600
     msg: "Still waiting for wls_ama1 on port {{ oam_ama_server_port }}..."
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - ama_process_check.rc != 0
 
 - debug:
     msg: "OAM AMA Server node1 is UP on port {{ oam_ama_server_port }}"
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - ama_process_check.rc != 0
 
 - name: Wait for OAM AMA Server node2 to Start (checking every 15s)
@@ -177,13 +177,13 @@
     timeout: 600
     msg: "Still waiting for wls_ama2 on port {{ oam_ama_server_port }}..."
   when:
-    - inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - ama_process_check.rc != 0
 
 - debug:
     msg: "OAM AMA Server node2 is UP on port {{ oam_ama_server_port }}"
   when:
-    - inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - ama_process_check.rc != 0
 
 - name: Remove WLST start script node1
@@ -191,11 +191,11 @@
     path: /tmp/start_oam_managed_node1.py
     state: absent
   when:
-    - inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
 
 - name: Remove WLST start script node2
   file:
     path: /tmp/start_oam_managed_node2.py
     state: absent
   when:
-    - inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')

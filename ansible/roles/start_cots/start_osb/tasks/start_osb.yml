@@ -35,7 +35,7 @@
     cmd: 'nohup {{ osb_domain }}/bin/startWebLogic.sh </dev/null >"{{ osb_domain }}/servers/AdminServer/logs/AdminServer.out" 2>&1 &'
   register: startAdmin
   when:
-    - inventory_hostname == 'osb1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSBAdmin_check.rc != 0
 
 - name: Wait for OSB Admin Server to Start
@@ -45,7 +45,7 @@
     delay: 10
     timeout: 300
   when:
-    - inventory_hostname == 'osb1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSBAdmin_check.rc != 0
 
 - name: Start OSB Managed Server - node1
@@ -54,7 +54,7 @@
     chdir: "{{ osb_domain }}/bin"
   register: startManagedServer1_out
   when:
-    - inventory_hostname == 'osb1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSB_check.rc != 0
 
 - name: Waiting for OSB Managed Server node1 to start (checking every 15s)
@@ -66,13 +66,13 @@
     timeout: 600
     msg: "Still waiting for osb_server1 on port {{ osb_managed_server_port }}..."
   when:
-    - inventory_hostname == 'osb1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSB_check.rc != 0
 
 - debug:
     msg: "OSB Managed Server node1 is UP on port {{ osb_managed_server_port }}"
   when:
-    - inventory_hostname == 'osb1.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSB_check.rc != 0
 
 - name: Start OSB Managed Server - node2
@@ -81,7 +81,7 @@
     chdir: "{{ osb_domain }}/bin"
   register: startManagedServer2_out
   when:
-    - inventory_hostname == 'osb2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('osb2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSB_check.rc != 0
 
 - name: Waiting for OSB Managed Server node2 to start (checking every 15s)
@@ -93,11 +93,11 @@
     timeout: 600
     msg: "Still waiting for osb_server2 on port {{ osb_managed_server_port }}..."
   when:
-    - inventory_hostname == 'osb2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('osb2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSB_check.rc != 0
 
 - debug:
     msg: "OSB Managed Server node2 is UP on port {{ osb_managed_server_port }}"
   when:
-    - inventory_hostname == 'osb2.' + ap + '.' + env + '.ccn2.taxud'
+    - inventory_hostname == ('osb2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
     - OSB_check.rc != 0

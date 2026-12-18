@@ -77,7 +77,7 @@
       loop: "{{ (oam_managed_servers_node1 | map(attribute='managed_server_node1') | list) | product(['tmp', 'cache']) | list }}"
       loop_control:
         label: "{{ oam_managed_server_domain }}/servers/{{ item.0 }}/{{ item.1 }}"
-      when: inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+      when: inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
       tags: [cleanup]
 
     - name: Clean OAM node2 managed server tmp and cache
@@ -88,7 +88,7 @@
       loop: "{{ (oam_managed_servers_node2 | map(attribute='managed_server_node2') | list) | product(['tmp', 'cache']) | list }}"
       loop_control:
         label: "{{ oam_managed_server_domain }}/servers/{{ item.0 }}/{{ item.1 }}"
-      when: inventory_hostname == 'oam2.' + ap + '.' + env + '.ccn2.taxud'
+      when: inventory_hostname == ('oam2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
       tags: [cleanup]
 
     - name: Clean OAM AdminServer tmp and cache on node1
@@ -101,7 +101,7 @@
         - cache
       loop_control:
         label: "{{ oam_admin_server_domain }}/servers/AdminServer/{{ item }}"
-      when: inventory_hostname == 'oam1.' + ap + '.' + env + '.ccn2.taxud'
+      when: inventory_hostname == ('oam1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')
       tags: [cleanup]
 
     - name: Cleanup patch installation directory
