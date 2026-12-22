@@ -1,0 +1,25 @@
+---
+- name: Read OSB Node Manager configuration
+  slurp:
+    src: "{{ osb_domain }}/nodemanager/nodemanager.properties"
+  register: osb_nodemanager_properties
+  no_log: true
+
+- name: Extract OSB Node Manager SecureListener setting
+  set_fact:
+    osb_nodemanager_secure_values: >-
+      {{ osb_nodemanager_properties.content | b64decode
+         | regex_findall('(?m)^[ \t]*SecureListener(?:[ \t]*[=:][ \t]*|[ \t]+|$)([^\r\n]*)')
+         | map('trim') | list }}
+  no_log: true
+
+- name: Validate OSB Node Manager SecureListener setting
+  assert:
+    that:
+      - osb_nodemanager_secure_values | length == 0 or (osb_nodemanager_secure_values | last | lower) in ['true', 'false']
+    fail_msg: "Invalid SecureListener in {{ osb_domain }}/nodemanager/nodemanager.properties; expected true or false."
+
+- name: Set OSB Node Manager connection type
+  set_fact:
+    osb_nodemanager_type: >-
+      {{ 'plain' if (osb_nodemanager_secure_values | default(['true'], true) | last | lower) == 'false' else 'ssl' }}

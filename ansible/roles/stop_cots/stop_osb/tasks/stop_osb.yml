@@ -20,6 +20,12 @@
   changed_when: False
   failed_when: False
 
+- name: Detect OSB Node Manager connection type
+  include_tasks: ../../../osb_node_manager/tasks/detect_type.yml
+  when:
+    - inventory_hostname in [('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud'), ('osb2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')]
+    - OSB_check.rc == 0
+
 - name: Shutdown OSB Managed Server - node1
   block:
     - name: Create WLST Node Manager stop script for OSB node1
@@ -34,7 +40,7 @@
               port={{ osb_nodemanager_port | string | to_json }},
               domainName={{ osb_domain | basename | to_json }},
               domainDir={{ osb_domain | to_json }},
-              nmType='plain'
+              nmType={{ osb_nodemanager_type | to_json }}
           )
           nmKill('{{ osb_managed_server_node1 }}')
           nmDisconnect()
@@ -81,7 +87,7 @@
               port={{ osb_nodemanager_port | string | to_json }},
               domainName={{ osb_domain | basename | to_json }},
               domainDir={{ osb_domain | to_json }},
-              nmType='plain'
+              nmType={{ osb_nodemanager_type | to_json }}
           )
           nmKill('{{ osb_managed_server_node2 }}')
           nmDisconnect()

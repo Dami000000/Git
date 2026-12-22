@@ -36,7 +36,7 @@
                   port={{ osb_nodemanager_port | string | to_json }},
                   domainName={{ osb_domain | basename | to_json }},
                   domainDir={{ osb_domain | to_json }},
-                  nmType='plain'
+                  nmType={{ osb_nodemanager_type | to_json }}
               )
               nmStart({{ osb_managed_server | to_json }})
               nmDisconnect()
