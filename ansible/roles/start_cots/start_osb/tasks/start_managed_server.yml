@@ -1,0 +1,77 @@
+---
+- name: Check OSB Managed Server process
+  command:
+    argv:
+      - pgrep
+      - -f
+      - '(^|[[:space:]])-Dweblogic[.]Name={{ osb_managed_server | regex_escape }}([[:space:]]|$)'
+  register: osb_managed_process_check
+  changed_when: false
+  failed_when: osb_managed_process_check.rc not in [0, 1]
+
+- name: Start OSB Managed Server through Node Manager
+  when: osb_managed_process_check.rc == 1
+  block:
+    - name: Create temporary WLST script
+      tempfile:
+        state: file
+        prefix: ansible_osb_nm_
+        suffix: .py
+      register: osb_wlst_script
+
+    - name: Write temporary WLST script
+      copy:
+        dest: "{{ osb_wlst_script.path }}"
+        mode: '0600'
+        content: |
+          import json
+          import sys
+
+          credentials = json.loads(sys.stdin.readline())
+          try:
+              nmConnect(
+                  username=credentials['username'],
+                  password=credentials['password'],
+                  host={{ inventory_hostname | to_json }},
+                  port={{ osb_nodemanager_port | string | to_json }},
+                  domainName={{ osb_domain | basename | to_json }},
+                  domainDir={{ osb_domain | to_json }},
+                  nmType='plain'
+              )
+              nmStart({{ osb_managed_server | to_json }})
+              nmDisconnect()
+          except:
+              dumpStack()
+              sys.exit(1)
+
+    - name: Run WLST Node Manager start
+      command:
+        argv:
+          - "{{ oracle_home_osb }}/oracle_common/common/bin/wlst.sh"
+          - "{{ osb_wlst_script.path }}"
+        stdin: "{{ {'username': osb_wls_user, 'password': osb_wls_password} | to_json }}"
+      environment:
+        JAVA_HOME: "{{ java_home }}"
+      async: 900
+      poll: 10
+      no_log: true
+
+  rescue:
+    - name: Report Node Manager start failure
+      fail:
+        msg: "WLST could not start {{ osb_managed_server }}. Check Node Manager and server logs; WLST output is hidden to protect credentials."
+
+  always:
+    - name: Remove temporary WLST script
+      file:
+        path: "{{ osb_wlst_script.path }}"
+        state: absent
+      when: osb_wlst_script.path is defined
+
+- name: Wait for OSB Managed Server port
+  wait_for:
+    host: "{{ inventory_hostname }}"
+    port: "{{ osb_managed_server_port }}"
+    sleep: 15
+    timeout: 600
+    msg: "OSB Managed Server {{ osb_managed_server }} did not open port {{ osb_managed_server_port }}."

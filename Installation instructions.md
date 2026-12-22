@@ -530,6 +530,8 @@ ansible-playbook -i inventory/fat/hosts playbooks/patch_ohs.yml -e "target=ohs1.
 - OSB Admin Server and Managed Servers reside on local filesystem (no NFS)
 - Patched **1 node at a time** by default (`serial=1`)
 - Parameter `-e "servers=2"` can be added for environments where temporary unavailability is acceptable.
+- Managed Servers start through WLST and the Java Node Manager using `osb_wls_user` and `osb_wls_password`; encrypt the password with Ansible Vault. No Node Manager config/key files are created.
+- The startup check confirms that the Managed Server port is open, not that every application is healthy. If WLST fails, check the Node Manager and server logs.
 
 ### Usage
 
@@ -623,7 +625,7 @@ ansible-playbook -i inventory/{{ env }}/hosts playbooks/patch_aag.yml -e "target
 | `oam_admin_server_domain` | Path to OAM admin server domain (NFS) | `/mnt/nfs/config/aserver/domains/IAMAccessDomain` |
 | `oig_wls_password` | WebLogic password for OIG Admin Server | plain text |
 | `oam_wls_password` | WebLogic password for OAM Admin Server | plain text |
-| `osb_wls_password` | WebLogic password for OSB Admin Server | plain text |
+| `osb_wls_password` | WebLogic password used by OSB Admin Server and Node Manager WLST | Encrypt with Ansible Vault |
 | `jdk_archive` | JDK archive filename | `jdk-8u491-linux-x64.tar.gz` |
 | `opatch_archive` | OPatch archive filename | `p28186730_1394218_Generic.zip` |
 | `oig_bundle_archive` | OIG SPBAT bundle archive filename | `p34986147_122140_Linux-x86-64.zip` |
