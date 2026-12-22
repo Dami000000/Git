@@ -1,20 +1,20 @@
 ---
 - name: Check OSB NodeManager Server process
-  shell: "pgrep -f 'startNodeManager'"
+  shell: "pgrep -f '[w]eblogic.NodeManager'"
   register: osbNM_process_check
   ignore_errors: True
   changed_when: False
   failed_when: False
 
 - name: Check OSB Admin Server process
-  shell: "pgrep -f 'startWebLogic.sh'"
+  shell: "pgrep -f '[w]eblogic.Name=AdminServer'"
   register: OSBAdmin_check
   ignore_errors: True
   changed_when: False
   failed_when: False
 
 - name: Check OSB Managed Server process
-  shell: "pgrep -f 'osb_server'"
+  shell: "pgrep -f '[w]eblogic.Name=osb_server[12]'"
   register: OSB_check
   ignore_errors: True
   changed_when: False
@@ -29,6 +29,13 @@
     - osbNM_process_check.rc != 0
 - debug:
     var: startNM.stdout_lines
+
+- name: Wait for OSB Node Manager to listen
+  wait_for:
+    host: "{{ inventory_hostname }}"
+    port: "{{ osb_nodemanager_port }}"
+    delay: 5
+    timeout: 300
 
 - name: Start OSB Admin Server
   shell:
