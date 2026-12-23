@@ -52,10 +52,6 @@
     timeout: 300
   when: inventory_hostname in [('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud'), ('osb2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')]
 
-- name: Detect OSB Node Manager connection type
-  include_tasks: ../../../osb_node_manager/tasks/detect_type.yml
-  when: inventory_hostname in [('osb1.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud'), ('osb2.' ~ ap ~ '.' ~ env ~ '.ccn2.taxud')]
-
 - name: Start OSB Managed Server on node1
   include_tasks: start_managed_server.yml
   vars:

@@ -9,7 +9,7 @@
   changed_when: false
   failed_when: osb_managed_process_check.rc not in [0, 1]
 
-- name: Start OSB Managed Server through Node Manager
+- name: Start OSB Managed Server through Admin Server
   when: osb_managed_process_check.rc == 1
   block:
     - name: Create temporary WLST script
@@ -29,22 +29,15 @@
 
           credentials = json.loads(sys.stdin.readline())
           try:
-              nmConnect(
-                  username=credentials['username'],
-                  password=credentials['password'],
-                  host={{ inventory_hostname | to_json }},
-                  port={{ osb_nodemanager_port | string | to_json }},
-                  domainName={{ osb_domain | basename | to_json }},
-                  domainDir={{ osb_domain | to_json }},
-                  nmType={{ osb_nodemanager_type | to_json }}
-              )
-              nmStart({{ osb_managed_server | to_json }})
-              nmDisconnect()
+              connect(credentials['username'], credentials['password'],
+                      {{ (osb_admin_server_url ~ ':' ~ osb_admin_server_port) | to_json }})
+              start({{ osb_managed_server | to_json }}, 'Server', block='true')
+              disconnect()
           except:
               dumpStack()
               sys.exit(1)
 
-    - name: Run WLST Node Manager start
+    - name: Run WLST Admin Server start
       command:
         argv:
           - "{{ oracle_home_osb }}/oracle_common/common/bin/wlst.sh"
@@ -57,9 +50,9 @@
       no_log: true
 
   rescue:
-    - name: Report Node Manager start failure
+    - name: Report Managed Server start failure
       fail:
-        msg: "WLST could not start {{ osb_managed_server }}. Check Node Manager and server logs; WLST output is hidden to protect credentials."
+        msg: "WLST could not start {{ osb_managed_server }} through Admin Server. Check Admin Server, Node Manager and server logs; WLST output is hidden to protect credentials."
 
   always:
     - name: Remove temporary WLST script

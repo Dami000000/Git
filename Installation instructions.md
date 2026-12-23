@@ -530,8 +530,8 @@ ansible-playbook -i inventory/fat/hosts playbooks/patch_ohs.yml -e "target=ohs1.
 - OSB Admin Server and Managed Servers reside on local filesystem (no NFS)
 - Patched **1 node at a time** by default (`serial=1`)
 - Parameter `-e "servers=2"` can be added for environments where temporary unavailability is acceptable.
-- Managed Servers start through WLST and the Java Node Manager using `osb_wls_user` and `osb_wls_password`; encrypt the password with Ansible Vault. No Node Manager config/key files are created.
-- OSB start and stop read `SecureListener` from each host's `{{ osb_domain }}/nodemanager/nodemanager.properties`: `false` uses plain, `true` or an omitted setting uses SSL (the WebLogic default). SSL connections require the WLST JVM to trust the Node Manager certificate and hostname.
+- Managed Servers start through WLST connected to the Admin Server, which uses Node Manager. Set `osb_wls_user` and `osb_wls_password` to Admin Server credentials and encrypt the password with Ansible Vault.
+- OSB stop reads `SecureListener` from each host's `{{ osb_domain }}/nodemanager/nodemanager.properties`: `false` uses plain, `true` or an omitted setting uses SSL (the WebLogic default). SSL connections require the WLST JVM to trust the Node Manager certificate and hostname.
 - The startup check confirms that the Managed Server port is open, not that every application is healthy. If WLST fails, check the Node Manager and server logs.
 
 ### Usage
