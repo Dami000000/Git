@@ -532,6 +532,7 @@ ansible-playbook -i inventory/fat/hosts playbooks/patch_ohs.yml -e "target=ohs1.
 - Parameter `-e "servers=2"` can be added for environments where temporary unavailability is acceptable.
 - Managed Servers start through WLST connected to the Admin Server, which uses Node Manager. Set `osb_wls_user` and `osb_wls_password` to Admin Server credentials and encrypt the password with Ansible Vault.
 - OSB stop reads `SecureListener` from each host's `{{ osb_domain }}/nodemanager/nodemanager.properties`: `false` uses plain, `true` or an omitted setting uses SSL (the WebLogic default). SSL connections require the WLST JVM to trust the Node Manager certificate and hostname.
+- WLST uses a temporary script containing credentials on the target host, with mode `0600`; Ansible removes it after the operation, including on failure.
 - The startup check confirms that the Managed Server port is open, not that every application is healthy. If WLST fails, check the Node Manager and server logs.
 
 ### Usage

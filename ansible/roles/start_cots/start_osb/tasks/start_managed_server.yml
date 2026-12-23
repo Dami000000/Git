@@ -24,25 +24,23 @@
         dest: "{{ osb_wlst_script.path }}"
         mode: '0600'
         content: |
-          import json
           import sys
 
-          credentials = json.loads(sys.stdin.readline())
           try:
-              connect(credentials['username'], credentials['password'],
+              connect({{ osb_wls_user | to_json }}, {{ osb_wls_password | to_json }},
                       {{ (osb_admin_server_url ~ ':' ~ osb_admin_server_port) | to_json }})
               start({{ osb_managed_server | to_json }}, 'Server', block='true')
               disconnect()
           except:
               dumpStack()
               sys.exit(1)
+      no_log: true
 
     - name: Run WLST Admin Server start
       command:
         argv:
           - "{{ oracle_home_osb }}/oracle_common/common/bin/wlst.sh"
           - "{{ osb_wlst_script.path }}"
-        stdin: "{{ {'username': osb_wls_user, 'password': osb_wls_password} | to_json }}"
       environment:
         JAVA_HOME: "{{ java_home }}"
       async: 900
